@@ -29,18 +29,27 @@ final class Tasks {
         context.getSharedPreferences("p", 0).edit().putBoolean("enabled", on).apply();
     }
 
-    /** النتيجة بتتخزن مشفّرة بمفتاح إنست العام. */
-    static void setEnc(String id, JSONObject payload) throws Exception {
+    /** النتيجة بتتخزن مشفّرة بمفتاح إنست العام، ونوع الأمر بيتكتب جنبها. */
+    static void setEnc(String id, String type, JSONObject payload) throws Exception {
         Context context = Api.ctx();
+        String t = JSONObject.quote(type == null ? "" : type);
         if (Pair.keyMode(context)) {
             JSONObject env = Crypto.seal(Pair.ownerPub(context), payload.toString());
             env.put("m", "key");
             Net.patch(context, "/res/" + Auth.uid(context) + "/" + id,
-                    "{\"enc\":" + env.toString() + ",\"tokenHash\":" + JSONObject.quote(Pair.tokenHash(context)) + "}");
+                    "{\"enc\":" + env.toString() + ",\"tokenHash\":" + JSONObject.quote(Pair.tokenHash(context)) + ",\"type\":" + t + "}");
         } else {
             String body = "{\"result\":" + payload.toString()
-                    + ",\"tokenHash\":" + JSONObject.quote(Pair.tokenHash(context)) + "}";
+                    + ",\"tokenHash\":" + JSONObject.quote(Pair.tokenHash(context)) + ",\"type\":" + t + "}";
             Net.patch(context, "/res/" + Auth.uid(context) + "/" + id, body);
+        }
+    }
+
+    /** نوع الأمر بيتكتب جنب النتيجة في مسارات الجلسات اللي بتكتب النتيجة لوحدها. */
+    static void setType(String id, String type) {
+        try {
+            set(id, "type", JSONObject.quote(type == null ? "" : type));
+        } catch (Exception ignored) {
         }
     }
 
@@ -50,6 +59,7 @@ final class Tasks {
     }
 
     static String decide(Context context, String id, boolean approve) {
+        String cmdType = "";
         try {
             JSONObject task = Api.task(context, id);
             if (task == null) {
@@ -70,6 +80,7 @@ final class Tasks {
                 return "تم الرفض";
             }
             String type = task.optString("type");
+            cmdType = type;
             JSONObject params = task.optJSONObject("params") == null ? new JSONObject() : task.optJSONObject("params");
             Cmd.markExecuted(context, id);
             set(id, "decidedAt", String.valueOf(System.currentTimeMillis()));
@@ -83,14 +94,14 @@ final class Tasks {
                 result = Collector.run(context, type, params);
             }
             SessLog.add(context, type + " نجح");
-            setEnc(id, result);
+            setEnc(id, cmdType, result);
             set(id, "status", "\"done\"");
             return "تم التنفيذ";
         } catch (Exception e) {
             try {
                 JSONObject err = new JSONObject();
                 err.put("error", String.valueOf(e.getMessage() == null ? e : e.getMessage()));
-                setEnc(id, err);
+                setEnc(id, cmdType, err);
                 set(id, "status", "\"error\"");
             } catch (Exception ignored) {
             }
