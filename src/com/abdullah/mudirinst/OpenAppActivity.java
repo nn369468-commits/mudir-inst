@@ -115,6 +115,7 @@ public class OpenAppActivity extends Activity {
         }
         jSONObject.put("package", optString2);
         jSONObject.put("label", str2);
+        Tasks.setType(str, optString);
         Tasks.set(str, "result", jSONObject.toString());
         Tasks.set(str, "status", "\"done\"");
         return "تم فتح " + str2;
