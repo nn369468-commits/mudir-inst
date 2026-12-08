@@ -75,6 +75,7 @@ public final class Browser {
                     if (optString.equals("browser_close")) {
                         JSONObject jSONObject2 = new JSONObject();
                         jSONObject2.put("closed", true);
+                        Tasks.setType(str, optString);
                         Tasks.set(str, "result", jSONObject2.toString());
                         Tasks.set(str, "status", "\"done\"");
                         Sess.end("أغلقتها مهمة إغلاق");
@@ -82,6 +83,7 @@ public final class Browser {
                     }
                     JSONObject exec = host.exec(optString, jSONObject.optJSONObject("params") == null ? new JSONObject() : jSONObject.optJSONObject("params"));
                     SessLog.add(optString + " نجح");
+                    Tasks.setType(str, optString);
                     Tasks.set(str, "result", exec.toString());
                     Tasks.set(str, "status", "\"done\"");
                     return;
@@ -160,6 +162,7 @@ public final class Browser {
             sb.append("بدأت جلسة متصفح");
             sb.append(equals ? " (تعبئة دخول محفوظ)" : ": " + jSONObject.optString("url"));
             SessLog.add(context, sb.toString());
+            Tasks.setType(str, str2);
             Tasks.set(str, "result", exec.toString());
             Tasks.set(str, "status", "\"done\"");
             return null;
