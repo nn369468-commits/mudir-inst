@@ -26,6 +26,7 @@ public final class UiRun {
                 if (optString.equals("ui_close")) {
                     JSONObject jSONObject2 = new JSONObject();
                     jSONObject2.put("closed", true);
+                    Tasks.setType(str, optString);
                     Tasks.set(str, "result", jSONObject2.toString());
                     Tasks.set(str, "status", "\"done\"");
                     UiSess.end("أغلقتها مهمة إغلاق");
@@ -33,6 +34,7 @@ public final class UiRun {
                 }
                 JSONObject exec = UiService.exec(optString, jSONObject.optJSONObject("params") == null ? new JSONObject() : jSONObject.optJSONObject("params"));
                 UiSess.action(optString, true, null);
+                Tasks.setType(str, optString);
                 Tasks.set(str, "result", exec.toString());
                 Tasks.set(str, "status", "\"done\"");
             }
