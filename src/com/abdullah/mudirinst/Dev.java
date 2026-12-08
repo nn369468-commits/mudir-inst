@@ -43,6 +43,17 @@ final class Dev {
         }
     }
 
+    /** هوية جديدة للجهاز (إيميل وباسورد جداد) لما الحساب القديم يبقى مش متاح. */
+    static synchronized void renew(Context context) {
+        try {
+            SharedPreferences p = context.getSharedPreferences(PREFS, 0);
+            p.edit().putString("id", hex(16)).putString("pw", seal(hex(24))).putString("rt", "").commit();
+            Auth.forget();
+        } catch (Exception e) {
+            SessLog.add(context, "تجديد هوية الجهاز: " + e.getMessage());
+        }
+    }
+
     static String id(Context context) {
         return context.getSharedPreferences(PREFS, 0).getString("id", "");
     }
