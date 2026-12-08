@@ -7,7 +7,7 @@ import org.json.JSONObject;
 /* إعدادات الاتصال: الافتراضي مثبت في الكود، والمستخدم يقدر يحط باكند بتاعه في وقت التشغيل.
    من غير بلوك مفيش أي تغيير، والقيم الافتراضية تفضل هي المستخدمة. */
 final class Cfg {
-    /* القيم الافتراضية فاضية عن قصد: كل مستخدم بيحط باكند Firebase بتاعه من شاشة «الباكند» في التطبيق. */
+    /* مفيش قيم افتراضية: الباكند بيتبعت وقت التشغيل من شاشة «إعدادات الباكند». */
     static final String DB_DEFAULT = "";
     static final String KEY_DEFAULT = "";
     static final String DOMAIN = "dev.mudirinst.app";
@@ -32,6 +32,13 @@ final class Cfg {
 
     static String cmd(Context c) {
         return p(c).getString("cmd", "");
+    }
+
+    /** هل الباكند متظبط؟ من غيره مفيش اتصال ولا أوامر. */
+    static boolean ready(Context c) {
+        String d = db(c);
+        String k = key(c);
+        return d != null && !d.isEmpty() && k != null && !k.isEmpty();
     }
 
     static boolean custom(Context c) {
