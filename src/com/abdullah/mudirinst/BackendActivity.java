@@ -20,6 +20,7 @@ import org.json.JSONObject;
 public class BackendActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private EditText input;
+    private EditText owner;
     private TextView status;
     private TextView current;
     private Button apply;
@@ -49,6 +50,26 @@ public class BackendActivity extends Activity {
         card.addView(this.current);
         root.addView(card);
 
+        LinearLayout ownCard = Ui.card(this);
+        ownCard.addView(Ui.tv(this, "uid حساب المالك (اختياري)", 14, Ui.TXT, true));
+        TextView ownHint = Ui.tv(this, "لو المساعد بيقرا نتايج الأوامر من /res، حط هنا uid حساب المالك، وهو بيتحط لوحده جوه القواعد اللي زرار «انسخ القواعد» بينسخها.", 12, Ui.MUTED, false);
+        ownHint.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 8));
+        ownCard.addView(ownHint);
+        this.owner = new EditText(this);
+        this.owner.setHint("مثال: MSJoNj1ip9Ob4Kec6kfyem4Tym53");
+        this.owner.setTextColor(Ui.TXT);
+        this.owner.setHintTextColor(Ui.MUTED);
+        this.owner.setBackgroundColor(Color.parseColor("#141414"));
+        this.owner.setTextSize(13);
+        this.owner.setSingleLine(true);
+        this.owner.setGravity(3);
+        this.owner.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        this.owner.setText(Cfg.ownerUid(this));
+        ownCard.addView(this.owner);
+        LinearLayout.LayoutParams lpOwn = new LinearLayout.LayoutParams(-1, -2);
+        lpOwn.setMargins(0, Ui.dp(this, 10), 0, Ui.dp(this, 10));
+        root.addView(ownCard, lpOwn);
+
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(0);
         Button bRules = Ui.btn(this, "انسخ القواعد", Ui.S1, Ui.TXT);
@@ -62,7 +83,9 @@ public class BackendActivity extends Activity {
         bRules.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                copy("القواعد", Bridge.RULES);
+                String uid = owner.getText().toString();
+                Cfg.setOwnerUid(BackendActivity.this, uid);
+                copy("القواعد", Bridge.rules(uid));
             }
         });
         bScript.setOnClickListener(new View.OnClickListener() {
