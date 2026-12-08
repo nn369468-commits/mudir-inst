@@ -218,6 +218,7 @@ public class ConfirmActivity extends Activity {
             Tasks.set(this.id, "status", "\"approved\"");
             JSONObject run = "ui_plan".equals(type) ? UiPlan.run(context, params) : Mutation.run(context, type, params);
             SessLog.add(context, type + " نجح");
+            Tasks.setType(this.id, type);
             Tasks.set(this.id, "result", run.toString());
             Tasks.set(this.id, "status", "\"done\"");
             text = "تم التنفيذ";
