@@ -153,7 +153,7 @@ public class BackendActivity extends Activity {
             }
         }
         String db = o.optString("db");
-        if (!db.startsWith("https://") || !db.contains("firebaseio.com")) {
+        if (!db.startsWith("https://") || !(db.contains("firebaseio.com") || db.contains("firebasedatabase.app"))) {
             throw new Exception("رابط القاعدة ناقص أو غلط");
         }
         if (o.optString("key").isEmpty()) {
