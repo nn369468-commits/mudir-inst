@@ -21,7 +21,7 @@ final class Bridge {
                 + "    },\n"
                 + "    \"res\": {\n"
                 + "      \"$devUid\": {\n"
-                + "        \".read\": \"auth != null && (auth.uid === $devUid || (query.orderBy === 'tokenHash' && query.equalTo === root.child('pub').child($devUid).child('tokenHash').val()))\",\n"
+                + "        \".read\": \"auth != null && (auth.uid === $devUid || auth.uid === '__OWNER_UID__')\",\n"
                 + "        \"$cmdId\": {\n"
                 + "          \".write\": \"auth != null && auth.uid === $devUid\"\n"
                 + "        }\n"
@@ -69,6 +69,15 @@ final class Bridge {
                 + "return o('تم. الأمر مستني موافقة صاحب الجهاز.')\n"
                 + "}catch(err){return o('خطأ: '+err)}}\n"
                 + "function o(s){return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT)}\n";
+
+    /** القواعد بعد ما uid حساب المالك يتحط جواها. من غير uid، شرط المالك بيتشال. */
+    static String rules(String ownerUid) {
+        String uid = ownerUid == null ? "" : ownerUid.trim().replaceAll("[^A-Za-z0-9_-]", "");
+        if (uid.isEmpty()) {
+            return RULES.replace(" || auth.uid === '__OWNER_UID__'", "");
+        }
+        return RULES.replace("__OWNER_UID__", uid);
+    }
 
     private Bridge() {
     }
