@@ -216,7 +216,7 @@ public class DevicesActivity extends Activity {
                 h.post(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(DevicesActivity.this, message == null ? "تم فك الربط" : "تعذر: " + message, Toast.LENGTH_LONG).show();
+                        Toast.makeText(DevicesActivity.this, message == null ? "اتفك محليًا" : "تعذر: " + message, Toast.LENGTH_LONG).show();
                         load();
                     }
                 });
