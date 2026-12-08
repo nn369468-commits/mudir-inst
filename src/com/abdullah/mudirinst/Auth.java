@@ -29,6 +29,9 @@ final class Auth {
     }
 
     static synchronized String token(Context context) throws Exception {
+        if (!Cfg.ready(context)) {
+            throw new IllegalStateException("مافيش باكند متظبط. افتح «الباكند» وحط رابط قاعدة البيانات والمفتاح.");
+        }
         long now = System.currentTimeMillis();
         if (idToken != null && now < expiresAt - 120000L) {
             return idToken;
@@ -47,16 +50,61 @@ final class Auth {
         }
         Dev.ensure(context);
         try {
-            JSONObject r = post("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + Cfg.key(context),
-                    body(Dev.email(context), Dev.password(context), false), "application/json");
-            accept(r, "idToken", "refreshToken", "expiresIn");
-            return idToken;
+            return signIn(context);
         } catch (Exception signInFailed) {
-            JSONObject r = post("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + Cfg.key(context),
-                    body(Dev.email(context), Dev.password(context), true), "application/json");
-            accept(r, "idToken", "refreshToken", "expiresIn");
-            return idToken;
+            try {
+                return signUp(context);
+            } catch (Exception signUpFailed) {
+                String reason = String.valueOf(signUpFailed.getMessage());
+                if (reason.contains("EMAIL_EXISTS")) {
+                    // الحساب القديم موجود بباسورد مش عندنا: هوية جهاز جديدة، والربط القديم بيتشال عشان يعيد الربط.
+                    Dev.renew(context);
+                    String fresh;
+                    try {
+                        fresh = signUp(context);
+                    } catch (Exception again) {
+                        throw new IllegalStateException("تعذر إنشاء حساب الجهاز على الباكند بعد تجديد الهوية. راجع إعدادات الباكند وحاول تاني.");
+                    }
+                    Pair.unpair(context);
+                    return fresh;
+                }
+                throw new IllegalStateException("تعذر تسجيل دخول الجهاز بالباكند: " + arabicReason(reason));
+            }
         }
+    }
+
+    private static String signIn(Context context) throws Exception {
+        JSONObject r = post("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + Cfg.key(context),
+                body(Dev.email(context), Dev.password(context), false), "application/json");
+        accept(r, "idToken", "refreshToken", "expiresIn");
+        return idToken;
+    }
+
+    private static String signUp(Context context) throws Exception {
+        JSONObject r = post("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + Cfg.key(context),
+                body(Dev.email(context), Dev.password(context), true), "application/json");
+        accept(r, "idToken", "refreshToken", "expiresIn");
+        return idToken;
+    }
+
+    /** رسالة عربية مفهومة بدل نص جوجل الخام. */
+    private static String arabicReason(String raw) {
+        if (raw.contains("PASSWORD_LOGIN_DISABLED") || raw.contains("OPERATION_NOT_ALLOWED")) {
+            return "تسجيل الدخول بالإيميل والباسورد مقفول على المشروع، فعّله من Firebase Authentication.";
+        }
+        if (raw.contains("API_KEY_INVALID") || raw.contains("API key not valid")) {
+            return "مفتاح الويب غلط أو مش بتاع نفس المشروع.";
+        }
+        if (raw.contains("PERMISSION_DENIED")) {
+            return "القاعدة رافضة الوصول. راجع قواعد Realtime Database.";
+        }
+        if (raw.contains("EMAIL_EXISTS")) {
+            return "حساب الجهاز موجود بالفعل.";
+        }
+        if (raw.contains("WEAK_PASSWORD")) {
+            return "باسورد الحساب ضعيف.";
+        }
+        return "خطأ من الخدمة، راجع إعدادات الباكند.";
     }
 
     static synchronized String uid(Context context) throws Exception {
