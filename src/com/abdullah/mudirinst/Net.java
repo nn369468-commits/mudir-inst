@@ -37,6 +37,9 @@ final class Net {
     }
 
     private static HttpURLConnection connect(Context context, String path) throws Exception {
+        if (!Cfg.ready(context)) {
+            throw new IllegalStateException("مافيش باكند متظبط. افتح «الباكند» وحط رابط قاعدة البيانات والمفتاح.");
+        }
         Auth.load(context);
         String token = Auth.token(context);
         Auth.save(context);
