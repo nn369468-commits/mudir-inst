@@ -606,10 +606,11 @@ public class MainActivity extends Activity {
             this.sw.setEnabled(linked);
         }
         boolean enabled = Tasks.enabled(this);
+        boolean ready = Cfg.ready(this);
         boolean z = WatcherService.connected;
-        this.status.setText(!enabled ? "الاستماع متوقف" : z ? "متصل ويستقبل المهام" : "جاري الاتصال...");
-        this.status.setTextColor(!enabled ? RED : z ? GREEN : YELLOW);
-        if (enabled && !z) {
+        this.status.setText(!enabled ? "الاستماع متوقف" : !ready ? "محتاج إعدادات الباكند: اضغط «الباكند» وحط رابط القاعدة والمفتاح" : z ? "متصل ويستقبل المهام" : "جاري الاتصال...");
+        this.status.setTextColor(!enabled ? RED : !ready ? YELLOW : z ? GREEN : YELLOW);
+        if (enabled && ready && !z) {
             try {
                 WatcherService.start(this);
             } catch (Exception unused) {
