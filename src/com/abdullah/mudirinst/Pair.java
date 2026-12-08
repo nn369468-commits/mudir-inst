@@ -324,30 +324,45 @@ final class Pair {
     }
 
     static void unpair(Context context) throws Exception {
-        String devUid = Auth.uid(context);
         String fp = keyFp(context);
-        try {
-            Net.del(context, "/link/" + devUid);
-        } catch (Exception ignored) {
-        }
-        try {
-            Net.del(context, "/cmd/" + devUid);
-        } catch (Exception ignored) {
-        }
-        if (!fp.isEmpty()) {
-            try {
-                Net.del(context, "/owners/" + fp + "/devices/" + devUid);
-            } catch (Exception ignored) {
-            }
-        }
+        // الفك المحلي الأول ومهما كان حال الشبكة أو الدخول: الجهاز لازم يتفك من عند صاحبه.
         context.getSharedPreferences(Dev.PREFS, 0).edit()
                 .remove("ownerPub").remove("keyFp").remove("linkedAt")
                 .remove("ownerId").remove("ownerName").remove("accountPub")
-                .remove("linkMode").remove("pairToken")
+                .remove("linkMode").remove("pairToken").remove("done")
                 .putString("code", "").putLong("codeAt", 0L).apply();
         Tasks.setEnabled(context, false);
         WatcherService.stop(context);
-        SessLog.add(context, "تم فك ربط الجهاز");
+        SessLog.add(context, "تم فك ربط الجهاز محليًا");
+        // وبعدها مسح عقد السيرفر: أفضل مجهود، وفشله بيتسجل ومش بيرجّع الربط.
+        try {
+            String devUid = Auth.uid(context);
+            try {
+                Net.del(context, "/link/" + devUid);
+            } catch (Exception ignored) {
+            }
+            try {
+                Net.del(context, "/cmd/" + devUid);
+            } catch (Exception ignored) {
+            }
+            try {
+                Net.del(context, "/pub/" + devUid);
+            } catch (Exception ignored) {
+            }
+            try {
+                Net.del(context, "/res/" + devUid);
+            } catch (Exception ignored) {
+            }
+            if (!fp.isEmpty()) {
+                try {
+                    Net.del(context, "/owners/" + fp + "/devices/" + devUid);
+                } catch (Exception ignored) {
+                }
+            }
+            SessLog.add(context, "تم مسح ربط الجهاز من السيرفر");
+        } catch (Exception e) {
+            SessLog.add(context, "مسح الربط من السيرفر ما تمش (الجهاز اتفك محليًا): " + e.getMessage());
+        }
     }
 
     /** ربط النسخة القديمة (حساب مالك) بيتشال، والمستخدم يعمل ربط جديد بمفتاح إنست. */
