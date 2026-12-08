@@ -34,6 +34,15 @@ final class Cfg {
         return p(c).getString("cmd", "");
     }
 
+    /** uid حساب المالك، بيتحط جوه نص القواعد اللي بيتنسخ. */
+    static String ownerUid(Context c) {
+        return p(c).getString("owner", "");
+    }
+
+    static void setOwnerUid(Context c, String uid) {
+        p(c).edit().putString("owner", uid == null ? "" : uid.trim()).apply();
+    }
+
     /** هل الباكند متظبط؟ من غيره مفيش اتصال ولا أوامر. */
     static boolean ready(Context c) {
         String d = db(c);
