@@ -86,7 +86,9 @@ final class Tasks {
             set(id, "decidedAt", String.valueOf(System.currentTimeMillis()));
             set(id, "status", "\"approved\"");
             JSONObject result;
-            if ("ui_plan".equals(type)) {
+            if ("batch".equals(type)) {
+                result = Batch.run(context, Batch.steps(params), null);
+            } else if ("ui_plan".equals(type)) {
                 result = UiPlan.run(context, params);
             } else if (Mutation.isMutation(type)) {
                 result = Mutation.run(context, type, params);
