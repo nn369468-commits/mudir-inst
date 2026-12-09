@@ -168,7 +168,9 @@ public class WatcherService extends Service {
                             Tasks.set(next, "status", "\"pending\"");
                         } catch (Exception ignored) {
                         }
-                        if (optString.equals("ui_plan")) {
+                        if (optString.equals("batch")) {
+                            notifyTask(next, optJSONObject);
+                        } else if (optString.equals("ui_plan")) {
                             notifyTask(next, optJSONObject);
                         } else if (optString.startsWith("ui_")) {
                             if (optString.equals("ui_control")) {
@@ -217,6 +219,9 @@ public class WatcherService extends Service {
     }
 
     private PendingIntent approveIntent(String str, String str2) {
+        if ("batch".equals(str2)) {
+            return PendingIntent.getActivity(this, (str + "x").hashCode(), new Intent(this, (Class<?>) BatchActivity.class).putExtra("id", str).addFlags(268435456), 201326592);
+        }
         if (Mutation.isMutation(str2) || "ui_plan".equals(str2)) {
             return PendingIntent.getActivity(this, (str + "c").hashCode(), new Intent(this, (Class<?>) ConfirmActivity.class).putExtra("id", str).addFlags(268435456), 201326592);
         }
@@ -245,7 +250,7 @@ public class WatcherService extends Service {
         StringBuilder sb = new StringBuilder("إنست يطلب: ");
         sb.append(Collector.label(optString));
         sb.append(str2);
-        sb.append(Browser.isBrowser(optString) ? "\nالموافقة تفتح جلسة متصفح مدتها 10 دقائق تظهر على الشاشة، ويمكنك إيقافها بأي وقت." : "ui_plan".equals(optString) ? "\nخطة من عدة خطوات: الموافقة تعرض شاشة بكل الخطوات بالترتيب، ولا يبدأ شيء قبل ضغطك تنفيذ." : Mutation.isMutation(optString) ? "\nمهمة تغيير: الموافقة تعرض شاشة تأكيد باسم الهدف بالضبط، ولا يحدث شيء قبل ضغطك تنفيذ." : "\nالمهمة للقراءة فقط وبتنتهي خلال دقيقة.");
+        sb.append("batch".equals(optString) ? "\nالموافقة تعرض كل الخطوات، وتنفّذها كلها بضغطة أو تختار اللي تحبه." : Browser.isBrowser(optString) ? "\nالموافقة تفتح جلسة متصفح مدتها 10 دقائق تظهر على الشاشة، ويمكنك إيقافها بأي وقت." : "ui_plan".equals(optString) ? "\nخطة من عدة خطوات: الموافقة تعرض شاشة بكل الخطوات بالترتيب، ولا يبدأ شيء قبل ضغطك تنفيذ." : Mutation.isMutation(optString) ? "\nمهمة تغيير: الموافقة تعرض شاشة تأكيد باسم الهدف بالضبط، ولا يحدث شيء قبل ضغطك تنفيذ." : "\nالمهمة للقراءة فقط وبتنتهي خلال دقيقة.");
         Notification.Builder addAction = contentText.setStyle(bigTextStyle.bigText(sb.toString())).setContentIntent(activity).setAutoCancel(true).setPriority(1).setDefaults(-1).addAction(new Notification.Action.Builder((Icon) null, "موافقة", approveIntent(str, optString)).build()).addAction(new Notification.Action.Builder((Icon) null, "رفض", act(str, false)).build());
         if (Build.VERSION.SDK_INT >= 26) {
             addAction.setTimeoutAfter(max);
