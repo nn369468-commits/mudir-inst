@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="44"
-    android:versionName="2.1.16"
+    android:versionCode="45"
+    android:versionName="2.1.17"
     package="com.abdullah.mudirinst">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33"/>
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -36,6 +36,7 @@
         <activity android:theme="@android:style/Theme.Translucent.NoTitleBar" android:name="com.abdullah.mudirinst.BrowserActivity" android:exported="false" android:launchMode="singleTask" android:configChanges="screenSize|orientation|keyboardHidden"/>
         <activity android:theme="@android:style/Theme.Translucent.NoTitleBar" android:name="com.abdullah.mudirinst.OpenAppActivity" android:exported="false" android:excludeFromRecents="true" android:noHistory="true"/>
         <activity android:name="com.abdullah.mudirinst.ConfirmActivity" android:exported="false" android:excludeFromRecents="true" android:noHistory="true"/>
+        <activity android:name="com.abdullah.mudirinst.BatchActivity" android:exported="false" android:excludeFromRecents="true" android:noHistory="true"/>
         <activity android:name="com.abdullah.mudirinst.PairActivity" android:exported="false"/>
         <activity android:name="com.abdullah.mudirinst.DevicesActivity" android:exported="false"/>
         <activity android:name="com.abdullah.mudirinst.BackendActivity" android:exported="false"/>
