@@ -54,7 +54,7 @@ import org.json.JSONObject;
 /* JADX INFO: Access modifiers changed from: package-private */
 /* loaded from: classes.dex */
 public final class Collector {
-    static final String[] TYPES = {"wifi", "battery", "storage", "memory", "network", "internet", "device", "apps", "app_info", "browsers", "open_app", "ui_control", "ui_read", "ui_tap", "ui_type", "ui_scroll", "ui_back", "ui_screenshot", "ui_close", "browser_open", "browser_fill_login", "browser_save_login", "browser_read", "browser_click", "browser_type", "browser_scroll", "browser_screenshot", "browser_back", "browser_close", "storage_full", "big_files", "files_list", "write_file", "apps_storage", "perms_report", "delete_file", "move_file", "uninstall_app", "set_brightness", "set_screen_timeout", "set_ringer", "set_volume", "ring_phone", "ui_plan", "ui_act", "app_log"};
+    static final String[] TYPES = {"batch", "wifi", "battery", "storage", "memory", "network", "internet", "device", "apps", "app_info", "browsers", "open_app", "ui_control", "ui_read", "ui_tap", "ui_type", "ui_scroll", "ui_back", "ui_screenshot", "ui_close", "browser_open", "browser_fill_login", "browser_save_login", "browser_read", "browser_click", "browser_type", "browser_scroll", "browser_screenshot", "browser_back", "browser_close", "storage_full", "big_files", "files_list", "write_file", "apps_storage", "perms_report", "delete_file", "move_file", "uninstall_app", "set_brightness", "set_screen_timeout", "set_ringer", "set_volume", "ring_phone", "ui_plan", "ui_act", "app_log"};
     static final SimpleDateFormat DF = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
 
     Collector() {
@@ -62,6 +62,9 @@ public final class Collector {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     public static String label(String str) {
+        if ("batch".equals(str)) {
+            return "عدة عمليات";
+        }
         str.hashCode();
         char c = 65535;
         switch (str.hashCode()) {
